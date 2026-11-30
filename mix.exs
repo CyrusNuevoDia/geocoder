@@ -2,7 +2,7 @@ defmodule Geocoder.Mixfile do
   use Mix.Project
 
   @source_url "https://github.com/CyrusNuevoDia/geocoder"
-  @version "2.3.0"
+  @version "2.4.0"
 
   def project do
     [

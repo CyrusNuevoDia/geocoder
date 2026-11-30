@@ -20,7 +20,7 @@ to be in your `mix.exs`.
    ```elixir
    def deps do
      [
-       {:geocoder, "~> 2.3"},
+       {:geocoder, "~> 2.4"},
        {:req, "~> 0.7"},
        {:jason, "~> 1.2"}
      ]
