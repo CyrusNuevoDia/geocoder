@@ -28,27 +28,34 @@ defmodule Geocoder.Worker do
     store: true
   ]
 
-  def geocode(params) do
+  def geocode(params), do: dispatch(:geocode, params)
+
+  def geocode_list(params), do: dispatch(:geocode_list, params)
+
+  def reverse_geocode(params), do: dispatch(:reverse_geocode, params)
+
+  def reverse_geocode_list(params), do: dispatch(:reverse_geocode_list, params)
+
+  # A call goes to the pool it names, else through the routing of its supervisor when
+  # it has one (see Geocoder.Router), else to the default pool.
+  defp dispatch(function, params) do
     {pool_name, params} = Keyword.pop(params, :pool_name)
-    assign(pool_name, :geocode, params)
-  end
+    {supervisor, params} = Keyword.pop(params, :supervisor)
 
-  def geocode_list(params) do
-    {pool_name, params} = Keyword.pop(params, :pool_name)
+    router = is_nil(pool_name) && Geocoder.Router.lookup(supervisor || Geocoder.Supervisor)
 
-    assign(pool_name, :geocode_list, params)
-  end
+    cond do
+      router ->
+        Geocoder.Router.call(router, function, params)
 
-  def reverse_geocode(params) do
-    {pool_name, params} = Keyword.pop(params, :pool_name)
+      is_nil(pool_name) and not is_nil(supervisor) ->
+        raise ArgumentError,
+              "no Geocoder.Supervisor named #{inspect(supervisor)} is running with a :strategy. " <>
+                "Use the :pool_name option to call the pool of a supervisor without one"
 
-    assign(pool_name, :reverse_geocode, params)
-  end
-
-  def reverse_geocode_list(params) do
-    {pool_name, params} = Keyword.pop(params, :pool_name)
-
-    assign(pool_name, :reverse_geocode_list, params)
+      true ->
+        call_pool(pool_name, function, params)
+    end
   end
 
   def init(conf) do
@@ -90,7 +97,9 @@ defmodule Geocoder.Worker do
     |> Keyword.put(:worker_config, worker_config)
   end
 
-  defp assign(pool_name, name, params) do
+  @doc false
+  # Sends the request to a worker of the pool. Exits when no worker answers in time.
+  def call_pool(pool_name, name, params) do
     gen_server_options = Keyword.merge(@default_options, params)
     params_with_defaults = Keyword.drop(gen_server_options, [:timeout, :stream_to])
 

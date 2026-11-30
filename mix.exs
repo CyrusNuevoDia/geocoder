@@ -73,6 +73,7 @@ defmodule Geocoder.Mixfile do
         "guides/http-clients.md": [title: "HTTP clients"],
         "guides/multiple-pools.md": [title: "Multiple pools"],
         "guides/fallback-provider.md": [title: "Falling back to another provider"],
+        "guides/traffic-split.md": [title: "Splitting traffic between providers"],
         "guides/custom-workers.md": [title: "Custom workers"],
         "CHANGELOG.md": [title: "Changelog"],
         "CODE_OF_CONDUCT.md": [title: "Code of Conduct"],

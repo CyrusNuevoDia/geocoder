@@ -5,7 +5,11 @@ one cache. You can start several of them, for example to:
 
 * use two providers side by side, each with its own key
 * give a batch job its own workers so it cannot starve interactive requests
-* keep a second provider ready as a [fallback](fallback-provider.md)
+
+If what you want is a fallback provider or a percentage of the traffic on each
+provider, you do not need this guide: a single supervisor does it with a
+`:strategy`. See [Falling back to another provider](fallback-provider.md) and
+[Splitting traffic between providers](traffic-split.md).
 
 ## Starting several supervisors
 

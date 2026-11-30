@@ -167,6 +167,27 @@ argument, so it needs a `child_spec/1`, and it must register itself under
 | `update(name, coords)` | after a successful provider call | the stored `%Geocoder.Coords{}` |
 | `link(name, params, coords)` | after `update/2`, to tie the query to the result | anything |
 
+## Routing over several pools
+
+A supervisor started with a `:strategy` and `:pools` has a different tree: one
+supervisor per pool, each with its own workers and store, plus what the routing
+needs.
+
+```
+Geocoder.Supervisor
+├── Geocoder.Supervisor (google)     pool + store
+├── Geocoder.Supervisor (osm)        pool + store
+├── Task.Supervisor                  runs the :stream_to calls
+└── Geocoder.Router.Registrar        publishes the route
+```
+
+The route (strategy, pool names and weights) is kept in a `:persistent_term`,
+so reading it costs no message. `Geocoder.call/2` reads it in the calling
+process, picks the pools to try, and makes the call described above to each of
+them in turn until one succeeds. `Geocoder.Router` has the details, and the
+[fallback](fallback-provider.md) and [traffic split](traffic-split.md) guides
+show how to use it.
+
 ## Telemetry
 
 The worker and `Geocoder.Request` emit telemetry events for each request and

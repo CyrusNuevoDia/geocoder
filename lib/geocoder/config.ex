@@ -11,6 +11,8 @@ defmodule Geocoder.Config do
     * `:store_module` - The store module to use. Defaults to `Geocoder.Store`
     * `:store_config` - The store configuration
     * `:worker_config` - The worker configuration. Things like the provider, key, or even custom JSON codec or HTTP clients
+    * `:strategy`, `:pools`, `:sticky`, `:fallback` - To route the calls over several pools, with a
+      fallback or a traffic split. See `Geocoder.Supervisor`
 
   Here is full example of a configuration (with all the defaults)
 
@@ -68,6 +70,20 @@ defmodule Geocoder.Config do
           | {:store_module, module()}
           | {:store_config, store_config()}
           | {:worker_config, worker_config()}
+          | {:strategy, :fallback | :split}
+          | {:pools, [routed_pool()]}
+          | {:sticky, boolean()}
+          | {:fallback, boolean()}
+
+  @typedoc "A pool of a supervisor started with a `:strategy`"
+  @type routed_pool :: [
+          {:pool_name, atom()}
+          | {:weight, pos_integer()}
+          | {:pool_config, pool_config()}
+          | {:store_module, module()}
+          | {:store_config, store_config()}
+          | {:worker_config, worker_config()}
+        ]
 
   @type geocoder_config :: [geocoder_option]
 

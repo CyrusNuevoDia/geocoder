@@ -38,7 +38,10 @@ defmodule Geocoder do
     * `:store` - `false` skips the cache lookup. Defaults to `true`
     * `:stream_to` - a pid. The call returns `:ok` at once and the result is sent to
       that process as a message
-    * `:pool_name` - the pool to use. Defaults to `:geocoder_workers`
+    * `:pool_name` - the pool to use. Defaults to `:geocoder_workers`. It bypasses the
+      `:strategy` of the supervisor, if it has one
+    * `:supervisor` - the name of the supervisor whose `:strategy` routes the call, when
+      you started one with another name than `Geocoder.Supervisor`
     * `:worker_config` - overrides of the worker configuration for this call, such as
       `[provider: Geocoder.Providers.GoogleMaps, key: "..."]`
 
