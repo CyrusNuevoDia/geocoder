@@ -1,3 +1,11 @@
+[Unreleased]
+
+### Changes
+
+- Add `Geocoder.HttpClient.Req`, an optional HTTP client built on Req. HTTPoison
+  stays the default; opt in with `worker_config: [http_client: Geocoder.HttpClient.Req]`
+  and add `{:req, "~> 0.7"}` to your dependencies
+
 [2.3.0] - 2026-11-30
 
 ### Changes
