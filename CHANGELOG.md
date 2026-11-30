@@ -5,6 +5,9 @@
 - Add `Geocoder.HttpClient.Req`, an optional HTTP client built on Req. HTTPoison
   stays the default; opt in with `worker_config: [http_client: Geocoder.HttpClient.Req]`
   and add `{:req, "~> 0.7"}` to your dependencies
+- Emit telemetry events for geocoding requests (`[:geocoder, :request, ...]`,
+  with cache hit/miss) and provider HTTP requests (`[:geocoder, :http, :request, ...]`).
+  See `Geocoder.Telemetry`. This adds `telemetry` (`~> 1.0`) as a dependency
 
 [2.3.0] - 2026-11-30
 

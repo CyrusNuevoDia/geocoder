@@ -59,12 +59,12 @@ defmodule Geocoder.Worker do
       |> Keyword.take([:store_config, :store_module, :worker_config])
       |> Keyword.merge(params)
 
-    {:reply, run(function, params, use_store), conf}
+    {:reply, instrumented_run(function, params, use_store), conf}
   end
 
   def handle_cast({function, params}, conf) do
     Task.start_link(fn ->
-      send(params[:stream_to], run(function, params, params[:store]))
+      send(params[:stream_to], instrumented_run(function, params, params[:store]))
     end)
 
     {:noreply, conf}
@@ -87,23 +87,42 @@ defmodule Geocoder.Worker do
     )
   end
 
-  defp run(function, params, useStore)
+  # Wraps run/3 in the [:geocoder, :request] telemetry span. See Geocoder.Telemetry
+  defp instrumented_run(function, params, use_store) do
+    {provider, _provider_config, _store_module, _store_name} = get_run_details(params)
+    metadata = %{operation: function, provider: provider}
+
+    :telemetry.span([:geocoder, :request], metadata, fn ->
+      {result, cache} = run(function, params, use_store)
+
+      {result, Map.merge(metadata, %{cache: cache, result: result_status(result)})}
+    end)
+  end
+
+  defp result_status({:ok, _}), do: :ok
+  defp result_status(_), do: :error
+
+  # Returns {result, cache} where cache is :hit, :miss or :bypass
+  defp run(function, params, use_store)
 
   defp run(function, params, _) when function in [:geocode_list, :reverse_geocode_list] do
     {provider, provider_config, _store_module, _store_name} = get_run_details(params)
 
-    apply(provider, function, [params, provider_config])
+    {apply(provider, function, [params, provider_config]), :bypass}
   end
 
   # when the provider is called directly and cache is not attempted
   defp run(function, params, false) do
     {provider, provider_config, store_module, store_name} = get_run_details(params)
 
-    with {:ok, coords} <- apply(provider, function, [params, provider_config]) do
-      update_details = store_module.update(store_name, coords)
-      store_module.link(store_name, params, update_details)
-      {:ok, coords}
-    end
+    result =
+      with {:ok, coords} <- apply(provider, function, [params, provider_config]) do
+        update_details = store_module.update(store_name, coords)
+        store_module.link(store_name, params, update_details)
+        {:ok, coords}
+      end
+
+    {result, :bypass}
   end
 
   defp run(function, params, true) do
@@ -111,10 +130,11 @@ defmodule Geocoder.Worker do
 
     case apply(store_module, function, [store_name, params]) do
       {:just, coords} ->
-        {:ok, coords}
+        {{:ok, coords}, :hit}
 
       :nothing ->
-        run(function, params, false)
+        {result, _cache} = run(function, params, false)
+        {result, :miss}
     end
   end
 

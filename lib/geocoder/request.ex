@@ -16,9 +16,24 @@ defmodule Geocoder.Request do
   def request(request, config \\ []) do
     http_client = config[:http_client]
 
-    http_client.request(
-      request,
-      config
-    )
+    metadata = %{
+      http_client: http_client,
+      method: request[:method],
+      url: strip_query(request[:url])
+    }
+
+    :telemetry.span([:geocoder, :http, :request], metadata, fn ->
+      result = http_client.request(request, config)
+
+      {result, Map.merge(metadata, stop_metadata(result))}
+    end)
   end
+
+  # Query strings can carry the address looked up and the provider key
+  defp strip_query(url) when is_binary(url), do: url |> String.split("?", parts: 2) |> hd()
+  defp strip_query(url), do: url
+
+  defp stop_metadata({:ok, %{status_code: status_code}}), do: %{status_code: status_code}
+  defp stop_metadata({:error, error}), do: %{error: error}
+  defp stop_metadata(_), do: %{}
 end
