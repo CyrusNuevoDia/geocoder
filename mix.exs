@@ -53,6 +53,7 @@ defmodule Geocoder.Mixfile do
       {:towel, "~> 0.2.2"},
       {:poolboy, "~> 1.5"},
       {:geohash, "~> 1.2"},
+      {:telemetry, "~> 1.0"},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false},
       {:hammox, "~> 1.0", only: :test},
       {:plug, "~> 1.0", only: :test},

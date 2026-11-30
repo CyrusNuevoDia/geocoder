@@ -109,6 +109,24 @@ If you need to set a proxy (or any other option supported by `HTTPoison.get/3`):
 ]
 ```
 
+### Telemetry
+
+Geocoder emits [telemetry](https://hexdocs.pm/telemetry) events for each geocoding request (including whether it was served from the cache) and for each HTTP request made to the provider. See `Geocoder.Telemetry` for the list of events, measurements and metadata.
+
+```elixir
+:telemetry.attach(
+  "geocoder-requests",
+  [:geocoder, :request, :stop],
+  fn _event, %{duration: duration}, %{provider: provider, cache: cache, result: result}, _config ->
+    ms = System.convert_time_unit(duration, :native, :millisecond)
+    IO.puts("#{inspect(provider)} #{result} (cache #{cache}) in #{ms}ms")
+  end,
+  nil
+)
+```
+
+The events never contain the address, the coordinates or the provider key.
+
 ### Using a different Store
 
 The default caching store is `Geocoder.Store`. This is a simple in memory cache (in a process basically) and is started by default.
