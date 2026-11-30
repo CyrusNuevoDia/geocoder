@@ -49,11 +49,13 @@ defmodule Geocoder.Mixfile do
       {:httpoison, "~> 2.1 or ~> 3.0", optional: true},
       {:jason, "~> 1.2", optional: true},
       {:jsx, "~> 2.8 or ~> 3.0", optional: true},
+      {:req, "~> 0.6.1 or ~> 0.7", optional: true},
       {:towel, "~> 0.2.2"},
       {:poolboy, "~> 1.5"},
       {:geohash, "~> 1.2"},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false},
       {:hammox, "~> 1.0", only: :test},
+      {:plug, "~> 1.0", only: :test},
       {:excoveralls, "~> 0.14", only: :test}
     ]
   end

@@ -75,7 +75,17 @@ Then you can configure the different or custom provider with the following confi
 
 ### Using a different HTTP Client
 
-The default client for Geocoder is HTTPoison. You can easily switch to Hackney as it comes as an option. Or you can build your own as long as you implement the behavior `Geocoder.HttpClient` correctly in your client
+The default client for Geocoder is HTTPoison. You can easily switch to Hackney or Req as they come as options. Or you can build your own as long as you implement the behavior `Geocoder.HttpClient` correctly in your client
+
+To use [Req](https://hexdocs.pm/req), add `{:req, "~> 0.7"}` to your dependencies (you no longer need `httpoison`) and select the client:
+
+```elixir
+[
+  {Geocoder.Supervisor, worker_config: [http_client: Geocoder.HttpClient.Req]}
+]
+```
+
+See `Geocoder.HttpClient.Req` for how its defaults differ from plain Req (no retries, body decoded with the configured JSON codec).
 
 
 Then you can configure the different or custom client with the following configuration:

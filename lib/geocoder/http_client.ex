@@ -21,6 +21,13 @@ defmodule Geocoder.HttpClient do
     {:httpoison, "~> 2.1"},
     ```
 
+  - Req (`Geocoder.HttpClient.Req`):
+    Make sure to add the dependency to you `mix.exs` file
+
+    ```
+    {:req, "~> 0.7"},
+    ```
+
   See `lib/geocoder/http_client/http_poison.ex` for an implementation example
 
   When conforming your selected HTTP Client take note of a few things:
