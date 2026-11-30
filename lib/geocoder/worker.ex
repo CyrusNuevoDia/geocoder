@@ -54,20 +54,26 @@ defmodule Geocoder.Worker do
     # use to decide wether to check the Store cache or not
     use_store = params[:store]
 
-    params =
-      conf
-      |> Keyword.take([:store_config, :store_module, :worker_config])
-      |> Keyword.merge(params)
+    params = with_worker_conf(params, conf)
 
     {:reply, instrumented_run(function, params, use_store), conf}
   end
 
-  def handle_cast({function, params}, conf) do
+  def handle_cast({function, params, stream_to}, conf) do
+    params = with_worker_conf(params, conf)
+
     Task.start_link(fn ->
-      send(params[:stream_to], instrumented_run(function, params, params[:store]))
+      send(stream_to, instrumented_run(function, params, params[:store]))
     end)
 
     {:noreply, conf}
+  end
+
+  # The per-call params take precedence over what the worker was started with
+  defp with_worker_conf(params, conf) do
+    conf
+    |> Keyword.take([:store_config, :store_module, :worker_config])
+    |> Keyword.merge(params)
   end
 
   defp assign(pool_name, name, params) do
@@ -75,9 +81,12 @@ defmodule Geocoder.Worker do
     params_with_defaults = Keyword.drop(gen_server_options, [:timeout, :stream_to])
 
     function =
-      case {gen_server_options[:stream_to], {name, params_with_defaults}} do
-        {nil, message} -> &GenServer.call(&1, message, gen_server_options[:timeout])
-        {_, message} -> &GenServer.cast(&1, message)
+      case gen_server_options[:stream_to] do
+        nil ->
+          &GenServer.call(&1, {name, params_with_defaults}, gen_server_options[:timeout])
+
+        stream_to ->
+          &GenServer.cast(&1, {name, params_with_defaults, stream_to})
       end
 
     :poolboy.transaction(

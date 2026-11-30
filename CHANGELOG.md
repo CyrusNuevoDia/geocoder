@@ -8,6 +8,10 @@
 - Emit telemetry events for geocoding requests (`[:geocoder, :request, ...]`,
   with cache hit/miss) and provider HTTP requests (`[:geocoder, :http, :request, ...]`).
   See `Geocoder.Telemetry`. This adds `telemetry` (`~> 1.0`) as a dependency
+- Fix the `:stream_to` option of `Geocoder.call/2`, which crashed the worker and never
+  sent a result
+- Fix `Geocoder.Providers.Fake` crashing the store when nothing is found: `call/2` now
+  returns `{:error, nil}` and `call_list/2` returns `{:ok, []}`
 
 [2.3.0] - 2026-11-30
 

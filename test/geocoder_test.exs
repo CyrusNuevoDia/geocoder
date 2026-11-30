@@ -56,4 +56,18 @@ defmodule GeocoderTest do
     assert is_list(coords)
     refute Enum.empty?(coords)
   end
+
+  test "streams the result to the given process with stream_to" do
+    Geocoder.call("1991 15th Street, Troy, NY 12180", stream_to: self())
+
+    assert_receive {:ok, coords}, 5000
+    assert_new_york(coords)
+  end
+
+  test "An address that cannot be found returns an error", %{provider: provider} do
+    if provider == "fake" do
+      assert {:error, nil} = Geocoder.call("nowhere to be found")
+      assert {:ok, []} = Geocoder.call_list("nowhere to be found")
+    end
+  end
 end
