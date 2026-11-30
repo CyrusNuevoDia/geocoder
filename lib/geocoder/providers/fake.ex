@@ -7,12 +7,10 @@ defmodule Geocoder.Providers.Fake do
   @error {:error, nil}
 
   def geocode(payload_opts, opts \\ []) do
-    coords =
-      payload_opts[:address]
-      |> geocode_from_config(opts)
-      |> parse_geocode()
-
-    {:ok, coords}
+    payload_opts[:address]
+    |> geocode_from_config(opts)
+    |> parse_geocode()
+    |> single_result()
   end
 
   def geocode_list(payload_opts, opts \\ []) do
@@ -25,12 +23,10 @@ defmodule Geocoder.Providers.Fake do
   end
 
   def reverse_geocode(payload_opts, opts \\ []) do
-    coords =
-      payload_opts[:latlng]
-      |> reverse_geocode_from_config(opts)
-      |> parse_geocode()
-
-    {:ok, coords}
+    payload_opts[:latlng]
+    |> reverse_geocode_from_config(opts)
+    |> parse_geocode()
+    |> single_result()
   end
 
   def reverse_geocode_list(payload_opts, opts \\ []) do
@@ -42,7 +38,11 @@ defmodule Geocoder.Providers.Fake do
     {:ok, List.wrap(coords)}
   end
 
-  defp parse_geocode(nil), do: {:ok, []}
+  # Nothing found: an error for a single result, an empty list for the *_list functions
+  defp single_result(nil), do: @error
+  defp single_result(coords), do: {:ok, coords}
+
+  defp parse_geocode(nil), do: nil
 
   defp parse_geocode(loaded_config) do
     coords = geocode_coords(loaded_config)

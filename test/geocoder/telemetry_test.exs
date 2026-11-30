@@ -177,6 +177,14 @@ defmodule Geocoder.TelemetryTest do
              }
     end
 
+    test "emits for the stream_to path" do
+      Geocoder.call(@address, stream_to: self())
+
+      assert_receive {:ok, %Geocoder.Coords{}}
+      assert_receive {:telemetry, [:geocoder, :request, :stop], _, stop_meta}
+      assert stop_meta == %{operation: :geocode, provider: Fake, cache: :miss, result: :ok}
+    end
+
     test "metadata never contains the address" do
       assert {:ok, _} = Geocoder.call(@address)
 
