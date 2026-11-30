@@ -4,6 +4,8 @@ defmodule Geocoder.Config do
 
   The following options are available for configuration.
 
+    * `:name` - The name the `Geocoder.Supervisor` is registered with. Defaults to `Geocoder.Supervisor`.
+      Only needed to start more than one supervisor
     * `:pool_name` - The name for the pool.
     * `:pool_config` - The configuration for the pool. It uses Poolboy behind the scene, so the following configuration key exists.
     * `:store_module` - The store module to use. Defaults to `Geocoder.Store`
@@ -60,7 +62,8 @@ defmodule Geocoder.Config do
 
   @type worker_config :: [worker_option()]
   @type geocoder_option ::
-          {:pool_name, atom()}
+          {:name, atom()}
+          | {:pool_name, atom()}
           | {:pool_config, pool_config()}
           | {:store_module, module()}
           | {:store_config, store_config()}

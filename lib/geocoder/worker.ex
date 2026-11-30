@@ -69,11 +69,16 @@ defmodule Geocoder.Worker do
     {:noreply, conf}
   end
 
-  # The per-call params take precedence over what the worker was started with
+  # The per-call params take precedence over what the worker was started with.
+  # A per-call :worker_config is merged over the worker's one, key by key.
   defp with_worker_conf(params, conf) do
+    worker_config =
+      Keyword.merge(conf[:worker_config] || [], params[:worker_config] || [])
+
     conf
-    |> Keyword.take([:store_config, :store_module, :worker_config])
+    |> Keyword.take([:store_config, :store_module])
     |> Keyword.merge(params)
+    |> Keyword.put(:worker_config, worker_config)
   end
 
   defp assign(pool_name, name, params) do

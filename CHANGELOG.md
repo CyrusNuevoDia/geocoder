@@ -8,6 +8,12 @@
 - Emit telemetry events for geocoding requests (`[:geocoder, :request, ...]`,
   with cache hit/miss) and provider HTTP requests (`[:geocoder, :http, :request, ...]`).
   See `Geocoder.Telemetry`. This adds `telemetry` (`~> 1.0`) as a dependency
+- Add a `:name` option to `Geocoder.Supervisor`, so several supervisors (each with its
+  own pool and store) can be started in the same application
+- A per-call `worker_config` (`Geocoder.call(q, worker_config: [...])`) is now merged over
+  the worker configuration of the pool instead of replacing it, as the README always
+  said. Keys you do not pass (`:key`, `:http_client`, ...) now come from the pool and no
+  longer fall back to the library defaults
 - Fix the `:stream_to` option of `Geocoder.call/2`, which crashed the worker and never
   sent a result
 - Fix `Geocoder.Providers.Fake` crashing the store when nothing is found: `call/2` now
