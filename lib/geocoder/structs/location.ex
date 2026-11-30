@@ -1,5 +1,9 @@
 defmodule Geocoder.Location do
-  @moduledoc false
+  @moduledoc """
+  The address of a result, found in the `:location` field of `Geocoder.Coords`.
+
+  Providers do not all return the same details, so any field can be `nil`.
+  """
 
   @type t :: %__MODULE__{
           city: String.t() | nil,

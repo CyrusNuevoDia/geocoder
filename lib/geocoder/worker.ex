@@ -1,15 +1,24 @@
 defmodule Geocoder.Worker do
   @moduledoc """
-  Worker the actual process performing the geocoding request to a provider. They are use
-  within a pool (using Poolboy. See Supervisor for details)
+  The process performing the geocoding request to a provider. Workers are used
+  within a pool (using Poolboy, see `Geocoder.Supervisor`) and are called through
+  `Geocoder.call/2` and `Geocoder.call_list/2`.
 
-  Some options are can be passed as part of params such as
+  The following options can be passed on each call:
 
-    * `:timeout` - The request timeout in milliseconds. Default to 5000 milliseconds
-    * `:stream_to` - When specified, an async request will be made and result sent to the value specified.
-       It also implies the  HTTP client supports streaming.
-    * `:store` - Wether to use the cache store or not. Default to true. So always checking the cache first
+    * `:timeout` - How long to wait for a free worker and then for its answer, in milliseconds.
+      Defaults to 5000. The calling process exits when it elapses
+    * `:stream_to` - A pid. When given, the call returns at once and the result is sent to
+      that process as a message
+    * `:store` - Whether to look the query up in the cache store first. Defaults to `true`
+    * `:pool_name` - The pool to use. Defaults to `:geocoder_workers`
+    * `:worker_config` - Overrides of the worker configuration (`:provider`, `:key`,
+      `:http_client`, ...) for this call. It is merged over the configuration of the pool
 
+  Any other option is passed on to the provider.
+
+  See the [architecture guide](architecture.md) for what happens during a call, and the
+  [custom workers guide](custom-workers.md) to use your own worker module.
   """
   use GenServer
 

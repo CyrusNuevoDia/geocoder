@@ -1,5 +1,9 @@
 defmodule Geocoder.Bounds do
-  @moduledoc false
+  @moduledoc """
+  The bounding box of a result, found in the `:bounds` field of `Geocoder.Coords`.
+
+  `:top` and `:bottom` are latitudes, `:left` and `:right` are longitudes.
+  """
 
   @type t :: %__MODULE__{
           top: float() | nil,

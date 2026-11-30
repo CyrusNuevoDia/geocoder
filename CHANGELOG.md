@@ -14,6 +14,9 @@
   the worker configuration of the pool instead of replacing it, as the README always
   said. Keys you do not pass (`:key`, `:http_client`, ...) now come from the pool and no
   longer fall back to the library defaults
+- Add guides to the documentation: architecture, HTTP clients (including Req), multiple
+  pools, falling back to another provider and custom workers. Rework the README and fix
+  outdated module documentation
 - Fix the `:stream_to` option of `Geocoder.call/2`, which crashed the worker and never
   sent a result
 - Fix `Geocoder.Providers.Fake` crashing the store when nothing is found: `call/2` now

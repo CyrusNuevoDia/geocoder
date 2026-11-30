@@ -1,5 +1,13 @@
 defmodule Geocoder.Coords do
-  @moduledoc false
+  @moduledoc """
+  The result of a geocoding or reverse geocoding request.
+
+    * `:lat`, `:lon` - the coordinates
+    * `:bounds` - a `Geocoder.Bounds` struct, the bounding box of the result
+    * `:location` - a `Geocoder.Location` struct, the address of the result
+    * `:partial_match` - `true` when the provider reports that it only matched part of the
+      query. Only some providers set it
+  """
 
   @type t :: %__MODULE__{
           lat: float() | nil,
