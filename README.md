@@ -1,40 +1,32 @@
 # Geocoder
 
-[![Build Status](https://github.com/knrz/geocoder/actions/workflows/elixir.yml/badge.svg)](https://github.com/knrz/geocoder/actions/workflows/elixir.yml)
-[![Inline docs](http://inch-ci.org/github/knrz/geocoder.svg?branch=master)](http://inch-ci.org/github/knrz/geocoder)
-[![Coverage Status](https://coveralls.io/repos/github/knrz/geocoder/badge.svg?branch=master)](https://coveralls.io/github/knrz/geocoder?branch=master)
+[![Build Status](https://github.com/CyrusNuevoDia/geocoder/actions/workflows/elixir.yml/badge.svg)](https://github.com/CyrusNuevoDia/geocoder/actions/workflows/elixir.yml)
+[![Coverage Status](https://coveralls.io/repos/github/CyrusNuevoDia/geocoder/badge.svg?branch=master)](https://coveralls.io/github/CyrusNuevoDia/geocoder?branch=master)
 [![Module Version](https://img.shields.io/hexpm/v/geocoder.svg)](https://hex.pm/packages/geocoder)
 [![Hex Docs](https://img.shields.io/badge/hex-docs-lightgreen.svg)](https://hexdocs.pm/geocoder/)
 [![Total Download](https://img.shields.io/hexpm/dt/geocoder.svg)](https://hex.pm/packages/geocoder)
-[![License](https://img.shields.io/hexpm/l/geocoder.svg)](https://github.com/knrz/geocoder/blob/master/LICENSE)
-[![Last Updated](https://img.shields.io/github/last-commit/knrz/geocoder.svg)](https://github.com/knrz/geocoder/commits/master)
+[![License](https://img.shields.io/hexpm/l/geocoder.svg)](https://github.com/CyrusNuevoDia/geocoder/blob/master/LICENSE.md)
+[![Last Updated](https://img.shields.io/github/last-commit/CyrusNuevoDia/geocoder.svg)](https://github.com/CyrusNuevoDia/geocoder/commits/master)
 
-A simple, efficient geocoder/reverse geocoder with a built-in cache. This libary is quite felxible and extensible. You can pretty much extend any part of geocoder: caching store, workers, http client, JSON Codec, Provider, etc..
+A simple, efficient geocoder/reverse geocoder with a built-in cache. This library is flexible and extensible: you can replace the provider, the HTTP client, the JSON codec, the caching store and the workers.
 
-It supports the current providers out of box
-- Google map
-- OpenCageData
-- Openstreet maps
-
-It supports the current http clients out of the box
-- :httpoison
-- :hackney
-
-It supports the current JSON clients out of the box
-- :jason
-- :jsx
-
-It supports the current caching store out of the box
-- In memory store (`Geocoder.Store`)
+| | Out of the box |
+|---|---|
+| Providers | OpenStreetMap (default, no key needed), Google Maps, OpenCage Data |
+| HTTP clients | HTTPoison (default), Req, Hackney |
+| JSON codecs | Jason (default), JSX |
+| Caching stores | in memory (`Geocoder.Store`) |
 
 ## Installation
 
-add `:geocoder` to your `mix.exs` dependencies:
+Add `:geocoder` to your `mix.exs` dependencies, together with the HTTP client and the JSON codec you want to use. They are optional dependencies of Geocoder, so that you only install the ones you need. With the defaults:
 
 ```elixir
 def deps do
   [
-    {:geocoder, "~> 2.0"}
+    {:geocoder, "~> 2.3"},
+    {:httpoison, "~> 2.1 or ~> 3.0"},
+    {:jason, "~> 1.2"}
   ]
 end
 ```
@@ -45,67 +37,129 @@ Update your mix dependencies:
 mix deps.get
 ```
 
-**Notes:** If you are Elixir < 1.9, you'll need to use a version before `1.0`.
+Geocoder requires Elixir 1.17 and Erlang/OTP 27 or later.
+
+## Getting started
+
+Add `Geocoder.Supervisor` to your supervision tree:
+
+```elixir
+children = [
+  Geocoder.Supervisor
+]
+```
+
+This starts a pool of workers and the cache with all the default options. Then:
+
+```elixir
+{:ok, coordinates} = Geocoder.call("Toronto, ON")
+{:ok, coordinates} = Geocoder.call({43.653226, -79.383184})
+
+coordinates.lat
+coordinates.lon
+coordinates.location.formatted_address
+```
+
+`Geocoder.call/2` returns one result. `Geocoder.call_list/2` returns all the results of the provider:
+
+```elixir
+{:ok, list_of_coordinates} = Geocoder.call_list("Toronto, ON")
+```
+
+You can pass options that will be passed on to the provider, for example:
+
+```elixir
+Geocoder.call("Toronto, ON", language: "es")
+```
+
+See [here](https://developers.google.com/maps/documentation/geocoding/intro#geocoding) and [here](https://developers.google.com/maps/documentation/geocoding/intro#ReverseGeocoding) for a list of supported parameters for the Google Maps provider (`Geocoder.Providers.GoogleMaps`).
+
+Other options change how the call itself behaves:
+
+| Option | Default | |
+|---|---|---|
+| `:timeout` | `5000` | milliseconds to wait for the result. The calling process exits when it elapses |
+| `:store` | `true` | `false` skips the cache lookup |
+| `:stream_to` | | a pid to send the result to, instead of waiting for it |
+| `:pool_name` | `:geocoder_workers` | the pool to use, when you [start several](guides/multiple-pools.md) |
+| `:worker_config` | | overrides the configuration for this call, see below |
+
+## Guides
+
+* [Architecture](guides/architecture.md): the processes, what happens during a call, the cache, timeouts and the extension points
+* [HTTP clients](guides/http-clients.md): setting up Req, HTTPoison or Hackney, or writing your own client
+* [Multiple pools](guides/multiple-pools.md): running several pools, each with its own provider and cache
+* [Falling back to another provider](guides/fallback-provider.md): trying a second provider when the first one is down
+* [Custom workers](guides/custom-workers.md): running your own code around every request
 
 ## Configuration
 
-Configuration is done by passing options to the `Geocoder.Supervisor`. See the `Geocoder.Config` for all possible configuration options. But you can just get started
-by adding this to your application tree
+Configuration is done by passing options to `Geocoder.Supervisor`. See `Geocoder.Config` for all the options and their defaults.
+
+### Using a different provider
+
+The default provider is OpenStreetMap, which needs no key. To use another one:
 
 ```elixir
-[
-  Geocoder.Supervisor,
+children = [
+  {Geocoder.Supervisor, worker_config: [provider: Geocoder.Providers.GoogleMaps, key: "some_api_key"]}
 ]
 ```
 
-This will start the geocoder processes with all the default options, and should be compatible with 1.x (process + API + functionality)
+You can write your own provider by implementing the `Geocoder.Provider` behaviour. The ones in `lib/geocoder/providers/` are good examples.
 
-### Using a different Provider
-
-The default client for Geocoder is OpenStreeMaps. You can easily switch to other providers  option. Or you can build your own as long as you implement the behavior `Geocoder.Provider` correctly. You can look at some examples inside the `lib/geocoder/providers/*`
-
-Then you can configure the different or custom provider with the following configuration:
+The configuration can also be changed for one call. The `worker_config` of the call is merged into the one given to the supervisor, so you only pass what differs:
 
 ```elixir
-[
-  {Geocoder.Supervisor, worker_config: [provider: MyApp.Client,  key: "some_api_key"]},
-]
+Geocoder.call("Toronto, ON",
+  worker_config: [provider: Geocoder.Providers.OpenCageData, key: "another_api_key"]
+)
 ```
-**NOTES**: OpenStreetMaps does not require key. Others provider do.
 
-### Using a different HTTP Client
+This is one way to [fall back to another provider](guides/fallback-provider.md).
 
-The default client for Geocoder is HTTPoison. You can easily switch to Hackney or Req as they come as options. Or you can build your own as long as you implement the behavior `Geocoder.HttpClient` correctly in your client
+### Using a different HTTP client
 
-To use [Req](https://hexdocs.pm/req), add `{:req, "~> 0.7"}` to your dependencies (you no longer need `httpoison`) and select the client:
+The default HTTP client is HTTPoison. Req and Hackney are also supported, and you can write your own by implementing the `Geocoder.HttpClient` behaviour. For example, to use [Req](https://hexdocs.pm/req), add `{:req, "~> 0.7"}` to your dependencies instead of `httpoison`, and select the client:
 
 ```elixir
-[
+children = [
   {Geocoder.Supervisor, worker_config: [http_client: Geocoder.HttpClient.Req]}
 ]
 ```
 
-See `Geocoder.HttpClient.Req` for how its defaults differ from plain Req (no retries, body decoded with the configured JSON codec).
-
-
-Then you can configure the different or custom client with the following configuration:
+Options for the HTTP client, such as a timeout or a proxy, go in `http_client_opts`:
 
 ```elixir
-[
-  {Geocoder.Supervisor, worker_config: [http_client: MyApp.Client,  http_client_opts: []]}
+children = [
+  {Geocoder.Supervisor,
+   worker_config: [
+     http_client_opts: [proxy: "my.proxy.server:3128", proxy_auth: {"username", "password"}]
+   ]}
 ]
 ```
 
-If you need to set a proxy (or any other option supported by `HTTPoison.get/3`):
+The [HTTP clients guide](guides/http-clients.md) has the details for each client.
+
+### Using a different JSON codec
+
+The default JSON codec is Jason. `Geocoder.JSONCodec.JSX` is also provided, and you can use any module implementing the `Geocoder.JSONCodec` behaviour:
 
 ```elixir
-[
-  {Geocoder.Supervisor, worker_config:
-    [
-      http_client_opts: [proxy: "my.proxy.server:3128", proxy_auth: {"username", "password"}]
-    ]
-   }
-  ...
+children = [
+  {Geocoder.Supervisor, worker_config: [json_codec: Geocoder.JSONCodec.JSX]}
+]
+```
+
+### Using a different store
+
+The default caching store is `Geocoder.Store`, a simple in-memory cache held by a process. It is unbounded and never expires, see the [architecture guide](guides/architecture.md#the-cache).
+
+You can provide your own store module, using `Geocoder.Store` as a model:
+
+```elixir
+children = [
+  {Geocoder.Supervisor, store_module: MyApp.MyStore}
 ]
 ```
 
@@ -127,69 +181,9 @@ Geocoder emits [telemetry](https://hexdocs.pm/telemetry) events for each geocodi
 
 The events never contain the address, the coordinates or the provider key.
 
-### Using a different Store
+## Testing
 
-The default caching store is `Geocoder.Store`. This is a simple in memory cache (in a process basically) and is started by default.
-
-If you want to change the Store, you can provide your own store implementation as well. See how the `Geocoder.Store` is implemented for an example. Then you will need to configure it using:
-
-```elixir
-[
-  {Geocoder.Supervisor, store_module: MyApp.MyStore},
-  ...
-]
-```
-### JSON Codec Configuration
-
-The default JSON codec is Jason. You can create you custom codec or use different one as long as you implement the behavior `Geocoder.JSONCodec`.
-
-Then you can configure the different or custom JSON codec with the following configuration:
-
-```elixir
-[
-  {Geocoder.Supervisor, worker_config:
-    [
-      json_codec: Jason
-    ]
-   }
-  ...
-]
-```
-
-## Usage
-
-```elixir
-{:ok, coordinates } = Geocoder.call("Toronto, ON")
-{:ok, coordinates } = Geocoder.call({43.653226, -79.383184})
-
-coordinates.location.formatted_address
-```
-
-You can pass options to the function that will be passed to the geocoder provider, for example:
-
-```elixir
-Geocoder.call(address: "Toronto, ON", language: "es", key: "...", ...)
-```
-
-You can also change the provider on a per-call basis:
-
-```elixir
-{:ok, coordinates } =
-  with
-    # use the default provider
-    {:error, nil} <- Geocoder.call(query),
-    # use an alternative provider. If `key` is not specified here the globally defined key will be used.
-    {:error, nil} <- Geocoder.call(query, worker_config: [provider: Geocoder.Providers.OpenCageData, key: "123"]),
-    do: {:error}
-```
-
-See [here](https://developers.google.com/maps/documentation/geocoding/intro#geocoding) and [here](https://developers.google.com/maps/documentation/geocoding/intro#ReverseGeocoding) for a list of supported parameters for the google maps geocoder provider (`Geocoder.Provider.GoogleMaps`).
-
-And you're done! How simple was that?
-
-## Development
-
-Right now, `:geocoder` supports three external providers (i.e. sources):
+`:geocoder` supports three external providers (i.e. sources):
 
 * `Geocoder.Providers.GoogleMaps`
 * `Geocoder.Providers.OpenCageData`
@@ -201,11 +195,11 @@ To run the tests for these, and any future providers, you'll want to pass a `PRO
 PROVIDER=google API_KEY="mykey" mix test
 ```
 
-By default, the tests against the [`Fake`](./lib/geocoder/providers/fake.ex) provider.
+By default, the tests run against the [`Fake`](./lib/geocoder/providers/fake.ex) provider.
 
-To avoid making external requests in the context of the test suite, usage of the [`Fake`](./lib/geocoder/providers/fake.ex) provider is recommended.
+To avoid making external requests in the test suite of your own application, use the [`Fake`](./lib/geocoder/providers/fake.ex) provider there as well.
 
-The fake provider can be configured by adding a `:data` tuple to the configuration as shown below.
+The fake provider is configured with a `:data` map, as shown below. An address or coordinates that match none of its keys return `{:error, nil}` (`{:ok, []}` with `Geocoder.call_list/2`).
 
 The keys of the data map must be in either [regex](https://hexdocs.pm/elixir/Regex.html) or
 [tuple](https://hexdocs.pm/elixir/Tuple.html) format (specifically a `{lat, lng}` style pair of floats).
@@ -214,6 +208,7 @@ The keys of the data map must be in either [regex](https://hexdocs.pm/elixir/Reg
 [
   {Geocoder.Supervisor, worker_config:
     [
+      provider: Geocoder.Providers.Fake,
       data: %{
         ~r/.*New York, NY.*/ => %{
           lat: 40.7587905,
@@ -272,6 +267,6 @@ The keys of the data map must be in either [regex](https://hexdocs.pm/elixir/Reg
 
 ## Copyright and License
 
-Copyright (c) 2023 Cyrus Nouroozi
+Copyright (c) 2015-2026 Cyrus Nouroozi and contributors
 
 The source code is licensed under the [MIT License](./LICENSE.md).

@@ -5,30 +5,23 @@ defmodule Geocoder.HttpClient do
   Geocoder allows you to use your HTTP client of choice, provided that
   it can be coerced into complying with this module's specification.
 
-  The default client is `:httpoison`.
+  The default client is `Geocoder.HttpClient.Httpoison`. The clients are
+  optional dependencies, so add the one you use to your `mix.exs` file:
 
-  Other supported clients:
-  - Hackney:
-    Make sure to add the dependency to you `mix.exs` file
+  | Client | Dependency |
+  |---|---|
+  | `Geocoder.HttpClient.Httpoison` | `{:httpoison, "~> 2.1 or ~> 3.0"}` |
+  | `Geocoder.HttpClient.Req` | `{:req, "~> 0.7"}` |
+  | `Geocoder.HttpClient.Hackney` | `{:hackney, "~> 4.0"}` |
 
-    ```
-    {:hackney, "~> 1.18"},
-    ```
-  - Httpoison:
-    Make sure to add the dependency to you `mix.exs` file
+  and select it with the `:http_client` option:
 
-    ```
-    {:httpoison, "~> 2.1"},
-    ```
+  ```elixir
+  {Geocoder.Supervisor, worker_config: [http_client: Geocoder.HttpClient.Req]}
+  ```
 
-  - Req (`Geocoder.HttpClient.Req`):
-    Make sure to add the dependency to you `mix.exs` file
-
-    ```
-    {:req, "~> 0.7"},
-    ```
-
-  See `lib/geocoder/http_client/http_poison.ex` for an implementation example
+  See the [HTTP clients guide](http-clients.md) for the options of each client
+  and a complete example of a custom one.
 
   When conforming your selected HTTP Client take note of a few things:
 

@@ -1,7 +1,7 @@
 defmodule Geocoder.Mixfile do
   use Mix.Project
 
-  @source_url "https://github.com/CyrusOfEden/geocoder"
+  @source_url "https://github.com/CyrusNuevoDia/geocoder"
   @version "2.3.0"
 
   def project do
@@ -68,10 +68,18 @@ defmodule Geocoder.Mixfile do
   defp docs do
     [
       extras: [
-        "CODE_OF_CONDUCT.md": [title: "Code of Conduct"],
-        "LICENSE.md": [title: "License"],
         "README.md": [title: "Overview"],
-        "CHANGELOG.md": [title: "Changelog"]
+        "guides/architecture.md": [title: "Architecture"],
+        "guides/http-clients.md": [title: "HTTP clients"],
+        "guides/multiple-pools.md": [title: "Multiple pools"],
+        "guides/fallback-provider.md": [title: "Falling back to another provider"],
+        "guides/custom-workers.md": [title: "Custom workers"],
+        "CHANGELOG.md": [title: "Changelog"],
+        "CODE_OF_CONDUCT.md": [title: "Code of Conduct"],
+        "LICENSE.md": [title: "License"]
+      ],
+      groups_for_extras: [
+        Guides: ~r/guides\//
       ],
       groups_for_modules: [
         Providers: ~r/^Geocoder.Providers/,

@@ -3,50 +3,23 @@ defmodule Geocoder.JSONCodec do
   Defines the specification for a JSON codec.
 
   Geocoder supports the use of your favorite JSON codec provided it fulfills this specification.
-  Jason fulfills this spec without modification, and is the default for now.
+  Jason fulfills this spec without modification, and is the default.
 
-  Other codecs:
-  - Jason:
-    Make sure to add the dependency to you `mix.exs` file
+  The codecs are optional dependencies, so add the one you use to your `mix.exs` file:
 
-    ```
-    {:jason, "~> 1.4"},
-    ```
+  | Codec | Dependency | `:json_codec` |
+  |---|---|---|
+  | Jason (default) | `{:jason, "~> 1.2"}` | `Jason` |
+  | JSX | `{:jsx, "~> 2.8 or ~> 3.0"}` | `Geocoder.JSONCodec.JSX` |
 
-    In your config you would do:
+  and select it with the `:json_codec` option:
 
-    ```elixir
-      config :geocoder,
-        json_codec: Jason
-    ```
-  - JSX:
-      Make sure to add the dependency to you `mix.exs` file
+  ```elixir
+  {Geocoder.Supervisor, worker_config: [json_codec: Geocoder.JSONCodec.JSX]}
+  ```
 
-      ```
-      {:jsx, "~> 2.8 or ~> 3.0"},
-      ```
-
-      In your config you would do:
-
-      ```elixir
-        config :geocoder,
-        json_codec: Geocoder.JSON.JSX
-      ```
-  - Poison:
-    Make sure to add the dependency to you `mix.exs` file
-
-    ```
-    {:poison, "~> 5.0"},
-    ```
-
-    In your config you would do:
-
-    ```elixir
-      config :geocoder,
-        json_codec: Poison
-    ```
-
-  If you need another one that does not match the specification, see the contents of `Geocoder.JSON.JSX` for an example of an alternative implementation.
+  If your library does not match the specification, see the contents of `Geocoder.JSONCodec.JSX`
+  for an example of how to wrap it.
   """
 
   @callback encode!(%{}) :: String.t()
