@@ -82,6 +82,7 @@ Other options change how the call itself behaves:
 | `:store` | `true` | `false` skips the cache lookup |
 | `:stream_to` | | a pid to send the result to, instead of waiting for it |
 | `:pool_name` | `:geocoder_workers` | the pool to use, when you [start several](guides/multiple-pools.md) |
+| `:supervisor` | `Geocoder.Supervisor` | the supervisor whose [strategy](guides/fallback-provider.md) routes the call |
 | `:worker_config` | | overrides the configuration for this call, see below |
 
 ## Guides
@@ -90,6 +91,7 @@ Other options change how the call itself behaves:
 * [HTTP clients](guides/http-clients.md): setting up Req, HTTPoison or Hackney, or writing your own client
 * [Multiple pools](guides/multiple-pools.md): running several pools, each with its own provider and cache
 * [Falling back to another provider](guides/fallback-provider.md): trying a second provider when the first one is down
+* [Splitting traffic between providers](guides/traffic-split.md): sending a percentage of the calls to each provider
 * [Custom workers](guides/custom-workers.md): running your own code around every request
 
 ## Configuration
@@ -117,6 +119,36 @@ Geocoder.call("Toronto, ON",
 ```
 
 This is one way to [fall back to another provider](guides/fallback-provider.md).
+
+### Fallback and traffic split
+
+A single supervisor can run several providers and route your calls over them. With `strategy: :fallback`, the next provider is tried when one fails:
+
+```elixir
+children = [
+  {Geocoder.Supervisor,
+   strategy: :fallback,
+   pools: [
+     [pool_name: :google, worker_config: [provider: Geocoder.Providers.GoogleMaps, key: "some_api_key"]],
+     [pool_name: :osm]
+   ]}
+]
+```
+
+With `strategy: :split`, each call goes to one of them according to weights:
+
+```elixir
+children = [
+  {Geocoder.Supervisor,
+   strategy: :split,
+   pools: [
+     [pool_name: :google, weight: 90, worker_config: [provider: Geocoder.Providers.GoogleMaps, key: "some_api_key"]],
+     [pool_name: :osm, weight: 10]
+   ]}
+]
+```
+
+`Geocoder.call/2` and `Geocoder.call_list/2` are used as usual. See the [fallback](guides/fallback-provider.md) and [traffic split](guides/traffic-split.md) guides.
 
 ### Using a different HTTP client
 

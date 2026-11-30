@@ -2,7 +2,7 @@ defmodule Geocoder.Telemetry do
   @moduledoc """
   Geocoder emits the following [telemetry](https://hexdocs.pm/telemetry) events.
 
-  Both are spans (see `:telemetry.span/3`): a `:start` event, then either a
+  All of them are spans (see `:telemetry.span/3`): a `:start` event, then either a
   `:stop` or an `:exception` event. The `:start` event has the `:system_time`
   and `:monotonic_time` measurements, the other two have `:duration` and
   `:monotonic_time`. Times are in `:native` units.
@@ -24,6 +24,21 @@ defmodule Geocoder.Telemetry do
     * `:cache` (`:stop` only) - `:hit` when the result came from the store,
       `:miss` when the store had nothing and the provider was called, `:bypass`
       when the store was not asked (`store: false`, or a `*_list` call)
+    * `:result` (`:stop` only) - `:ok` or `:error`
+
+  ## `[:geocoder, :route, :start | :stop | :exception]`
+
+  One call routed over the pools of a supervisor started with a `:strategy` (see
+  `Geocoder.Router`), all its attempts included. It is emitted from the calling process.
+  Each attempt also emits its own `[:geocoder, :request, ...]` events.
+
+  Metadata:
+
+    * `:supervisor` - the name of the supervisor, `Geocoder.Supervisor` by default
+    * `:strategy` - `:fallback` or `:split`
+    * `:operation` - as above
+    * `:attempts` (`:stop` only) - the names of the pools that were tried, in order
+    * `:pool` (`:stop` only) - the last pool that was tried, the one the result comes from
     * `:result` (`:stop` only) - `:ok` or `:error`
 
   ## `[:geocoder, :http, :request, :start | :stop | :exception]`

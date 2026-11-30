@@ -8,6 +8,11 @@
 - Emit telemetry events for geocoding requests (`[:geocoder, :request, ...]`,
   with cache hit/miss) and provider HTTP requests (`[:geocoder, :http, :request, ...]`).
   See `Geocoder.Telemetry`. This adds `telemetry` (`~> 1.0`) as a dependency
+- Add routing strategies to `Geocoder.Supervisor`: with `strategy: :fallback` and a list
+  of `:pools`, a call tries the next pool when one fails or times out; with
+  `strategy: :split`, each call goes to a pool picked by `:weight` (random, or always the
+  same for a given query with `sticky: true`). `Geocoder.call/2` and `Geocoder.call_list/2`
+  are routed automatically. Adds the `[:geocoder, :route, ...]` telemetry events
 - Add a `:name` option to `Geocoder.Supervisor`, so several supervisors (each with its
   own pool and store) can be started in the same application
 - A per-call `worker_config` (`Geocoder.call(q, worker_config: [...])`) is now merged over
