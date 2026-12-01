@@ -24,7 +24,7 @@ Add `:geocoder` to your `mix.exs` dependencies, together with the HTTP client an
 ```elixir
 def deps do
   [
-    {:geocoder, "~> 2.3"},
+    {:geocoder, "~> 2.4"},
     {:httpoison, "~> 2.1 or ~> 3.0"},
     {:jason, "~> 1.2"}
   ]
