@@ -16,6 +16,7 @@ defmodule Geocoder.Mixfile do
       test_coverage: [tool: ExCoveralls],
       package: package(),
       deps: deps(),
+      aliases: aliases(),
       docs: docs()
     ]
   end
@@ -23,6 +24,7 @@ defmodule Geocoder.Mixfile do
   def cli do
     [
       preferred_envs: [
+        precommit: :test,
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.post": :test,
@@ -40,6 +42,19 @@ defmodule Geocoder.Mixfile do
         "Changelog" => "https://github.com/CyrusNuevoDia/geocoder/releases",
         "GitHub" => @source_url
       }
+    ]
+  end
+
+  # `mix precommit` runs the same checks as CI.
+  defp aliases do
+    [
+      precommit: [
+        "deps.unlock --check-unused",
+        "compile --warnings-as-errors",
+        "format --check-formatted",
+        "credo --strict",
+        "test"
+      ]
     ]
   end
 
