@@ -65,5 +65,13 @@ jobs:
 
       - run: mix credo --strict
 
+      # Fails on dependencies with a known security advisory (mix_audit and Hex)
+      # or that are retired on Hex.
+      - run: mix deps.audit
+        if: ${{ matrix.lint }}
+
+      - run: mix hex.audit
+        if: ${{ matrix.lint }}
+
       - run: mix coveralls.github
         if: ${{matrix.coverage}}
