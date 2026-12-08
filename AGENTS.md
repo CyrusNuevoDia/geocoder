@@ -47,6 +47,8 @@ mix deps.get && mix deps.unlock --check-unused
 mix compile --warnings-as-errors
 mix test
 mix credo --strict
+mix deps.audit                 # known CVEs in dependencies (mix_audit); runs in CI, not in precommit
+mix hex.audit                  # Hex advisories and retired packages; runs in CI, not in precommit
 ```
 
 ### Docs / Release
